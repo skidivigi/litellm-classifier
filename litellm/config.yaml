@@ -1,0 +1,12 @@
+model_list:
+  - model_name: local-qwen
+    litellm_params:
+      model: openai/qwen3:4b
+      api_base: http://ollama:11434/v1
+      api_key: ollama
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
