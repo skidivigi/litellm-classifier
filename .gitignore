@@ -1,0 +1,7 @@
+.venv
+.vscode
+.python-version
+.env
+models/*
+*/__pycache__
+test.py
