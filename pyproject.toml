@@ -1,0 +1,64 @@
+[project]
+name = "toxicity-litellm-mvp"
+version = "0.1.0"
+description = "Toxicity classifier with LiteLLM and local LLM"
+authors = [
+    { name = "bim", email = "srgprofile@yandex.ru" }
+]
+readme = "README.md"
+requires-python = ">=3.13.4,<3.14"
+
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.34,<1.0",
+    "httpx>=0.28,<1.0",
+    "transformers>=4.52,<5.0",
+    "torch>=2.7,<3.0",
+    "safetensors>=0.5,<1.0"
+]
+
+[project.scripts]
+train-toxicity = "classifier.train:main"
+
+
+[tool.poetry]
+packages = [
+    { include = "app" },
+    { include = "classifier" }
+]
+
+
+[tool.poetry.group.train]
+optional = true
+
+[tool.poetry.group.train.dependencies]
+datasets = ">=3.6,<5.0"
+accelerate = ">=1.7,<2.0"
+scikit-learn = ">=1.6,<2.0"
+pandas = ">=2.2,<3.0"
+numpy = ">=2.0,<3.0"
+
+
+[tool.poetry.group.dev]
+optional = true
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=9.1.1,<10.0.0"
+ruff = ">=0.15.21,<0.16.0"
+mypy = ">=2.3.0,<3.0.0"
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+
+[tool.mypy]
+python_version = "3.13"
+check_untyped_defs = true
+ignore_missing_imports = true
