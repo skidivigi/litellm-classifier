@@ -1,0 +1,45 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    gpus: all
+    restart: unless-stopped
+
+  litellm:
+    image: docker.litellm.ai/berriai/litellm:main-stable
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-dev-key}
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    ports:
+      - "4000:4000"
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  guard-api:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    environment:
+      CLASSIFIER_PATH: /models/toxicity-classifier
+      LITELLM_URL: http://litellm:4000/v1
+      LITELLM_API_KEY: ${LITELLM_MASTER_KEY:-dev-key}
+      LITELLM_MODEL: local-qwen
+      TOXICITY_THRESHOLD: ${TOXICITY_THRESHOLD:-0.75}
+      BLOCK_OUTPUT: ${BLOCK_OUTPUT:-true}
+    volumes:
+      - ./models:/models:ro
+    ports:
+      - "8000:8000"
+    gpus: all
+    depends_on:
+      - litellm
+    restart: unless-stopped
+
+volumes:
+  ollama-data:
