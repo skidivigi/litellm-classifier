@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,7 +20,7 @@ TOXICITY_THRESHOLD = float(os.getenv("TOXICITY_THRESHOLD", "0.75"))
 BLOCK_OUTPUT = os.getenv("BLOCK_OUTPUT", "true").lower() == "true"
 
 classifier: "ToxicityClassifier | None" = None
-
+logger = logging.getLogger("uvicorn.error")
 
 class ToxicityClassifier:
     def __init__(self, model_path: Path) -> None:
@@ -145,7 +146,15 @@ async def ask(request: AskRequest) -> dict[str, Any]:
         }
     )
     answer = result["choices"][0]["message"]["content"]
+    logger.info("Raw LLM answer: %r", answer)
     output_guard = instance.predict(answer)
+    logger.info(
+        "Output guard result: label=%s probability=%s threshold=%s",
+        output_guard["label"],
+        output_guard["toxic_probability"],
+        output_guard["threshold"],
+    )
+
     if BLOCK_OUTPUT and output_guard["label"] == "TOXIC":
         return {
             "blocked": True,
